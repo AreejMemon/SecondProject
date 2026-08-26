@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Project Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#1f2937}
+header{background:#2563eb;color:white;padding:18px 30px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:22px}
+header span{font-size:14px;opacity:.9}
+.container{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{width:220px;background:#fff;border-right:1px solid #e5e7eb;padding:20px}
+.sidebar button{width:100%;padding:12px;margin-bottom:8px;border:0;background:transparent;text-align:left;border-radius:8px;cursor:pointer;font-size:15px}
+.sidebar button.active,.sidebar button:hover{background:#eff6ff;color:#2563eb}
+main{flex:1;padding:28px;max-width:1300px}
+.page{display:none}
+.page.active{display:block}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.topbar h2{font-size:26px}
+.primary{background:#2563eb;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}
+.card{background:white;padding:20px;border-radius:10px;border:1px solid #e5e7eb}
+.card small{color:#6b7280}.card strong{display:block;font-size:28px;margin-top:8px}
+.panel{background:white;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:20px}
+.panel h3{margin-bottom:15px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:14px}
+th{color:#6b7280}
+.badge{padding:5px 9px;border-radius:20px;font-size:12px}
+.progress{background:#e5e7eb;height:8px;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:#2563eb}
+.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.project{background:white;border:1px solid #e5e7eb;border-radius:10px;padding:18px}
+.project h3{margin-bottom:8px}.project p{font-size:14px;color:#6b7280;margin-bottom:15px}
+.project .meta{font-size:13px;margin-bottom:12px}
+.form{display:grid;gap:12px;max-width:600px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:7px;font:inherit}
+textarea{min-height:100px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:1fr}.sidebar{width:170px}}
+@media(max-width:600px){.container{display:block}.sidebar{width:100%;display:flex;overflow:auto;padding:10px}.sidebar button{min-width:130px;margin-right:6px}.cards{grid-template-columns:1fr}main{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Class Project Manager</h1>
+  <span>Computer Science Class • 2026</span>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button onclick="showPage('projects',this)">Projects</button>
+    <button onclick="showPage('students',this)">Students</button>
+    <button onclick="showPage('tasks',this)">Tasks</button>
+    <button onclick="showPage('add',this)">+ Add Project</button>
+  </aside>
+
+  <main>
+    <section id="dashboard" class="page active">
+      <div class="topbar"><h2>Dashboard</h2><button class="primary" onclick="showPage('add')">+ New Project</button></div>
+      <div class="cards">
+        <div class="card"><small>Total Projects</small><strong id="projectCount">3</strong></div>
+        <div class="card"><small>Students</small><strong>24</strong></div>
+        <div class="card"><small>Active Tasks</small><strong>12</strong></div>
+        <div class="card"><small>Completed</small><strong>8</strong></div>
+      </div>
+      <div class="panel">
+        <h3>Recent Projects</h3>
+        <table>
+          <thead><tr><th>Project</th><th>Team</th><th>Deadline</th><th>Progress</th></tr></thead>
+          <tbody id="recentProjects"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="projects" class="page">
+      <div class="topbar"><h2>Projects</h2><button class="primary" onclick="showPage('add')">+ Add Project</button></div>
+      <div class="project-grid" id="projectGrid"></div>
+    </section>
+
+    <section id="students" class="page">
+      <div class="topbar"><h2>Students</h2></div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Name</th><th>Group</th><th>Project</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Ali Ahmed</td><td>Group A</td><td>Library System</td><td>Active</td></tr>
+            <tr><td>Sara Khan</td><td>Group A</td><td>Library System</td><td>Active</td></tr>
+            <tr><td>Hamza Ali</td><td>Group B</td><td>Student Portal</td><td>Active</td></tr>
+            <tr><td>Ayesha Noor</td><td>Group C</td><td>Quiz Application</td><td>Active</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tasks" class="page">
+      <div class="topbar"><h2>Tasks</h2></div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Task</th><th>Project</th><th>Assigned To</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Database design</td><td>Library System</td><td>Ali Ahmed</td><td><span class="badge" style="background:#fef3c7">In Progress</span></td></tr>
+            <tr><td>UI design</td><td>Student Portal</td><td>Hamza Ali</td><td><span class="badge" style="background:#dcfce7">Completed</span></td></tr>
+            <tr><td>Testing</td><td>Quiz Application</td><td>Ayesha Noor</td><td><span class="badge" style="background:#dbeafe">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="add" class="page">
+      <div class="topbar"><h2>Add Project</h2></div>
+      <div class="panel">
+        <form class="form" onsubmit="addProject(event)">
+          <label>Project Name<input id="name" required placeholder="e.g. Hospital Management System"></label>
+          <label>Team<input id="team" required placeholder="e.g. Group D"></label>
+          <label>Deadline<input id="deadline" type="date" required></label>
+          <label>Description<textarea id="description" placeholder="Short project description"></textarea></label>
+          <button class="primary" type="submit">Create Project</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let projects=[
+ {name:"Library Management System",team:"Group A",deadline:"2026-09-15",progress:70,description:"A system for managing books and student borrowing."},
+ {name:"Student Portal",team:"Group B",deadline:"2026-09-20",progress:45,description:"Portal for student records, courses and announcements."},
+ {name:"Quiz Application",team:"Group C",deadline:"2026-09-30",progress:25,description:"Online quiz platform with automatic scoring."}
+];
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ if(btn){document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+ render();
+}
+function render(){
+ document.getElementById('projectCount').textContent=projects.length;
+ const rows=projects.map(p=>`<tr><td>${p.name}</td><td>${p.team}</td><td>${p.deadline}</td><td><div class="progress"><div style="width:${p.progress}%"></div></div></td></tr>`).join('');
+ document.getElementById('recentProjects').innerHTML=rows;
+ document.getElementById('projectGrid').innerHTML=projects.map(p=>`
+ <div class="project">
+  <h3>${p.name}</h3><p>${p.description||"Class project"}</p>
+  <div class="meta"><b>Team:</b> ${p.team}</div>
+  <div class="meta"><b>Deadline:</b> ${p.deadline}</div>
+  <div class="meta"><b>Progress:</b> ${p.progress}%</div>
+  <div class="progress"><div style="width:${p.progress}%"></div></div>
+ </div>`).join('');
+}
+function addProject(e){
+ e.preventDefault();
+ projects.push({
+  name:document.getElementById('name').value,
+  team:document.getElementById('team').value,
+  deadline:document.getElementById('deadline').value,
+  progress:0,
+  description:document.getElementById('description').value
+ });
+ e.target.reset();
+ showPage('projects');
+}
+render();
+</script>
+</body>
+</html>
